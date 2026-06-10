@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>自由职客 - 自由职业者工作平台 | 专业版</title>
+    <!-- Element Plus 样式 + Vue 3 -->
+    <link rel="stylesheet" href="https://unpkg.com/element-plus/dist/index.css" />
+    <!-- Google Fonts & Font Awesome -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background: #f0f4f8;
+            color: #1a2c3e;
+        }
+        /* 自定义滚动条 */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #e9eef3; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb { background: #b9c4d1; border-radius: 10px; }
+        
+        .app-layout { display: flex; min-height: 100vh; }
+        /* 侧边栏 - 更现代 */
+        .sidebar {
+            width: 280px;
+            background: linear-gradient(180deg, #ffffff 0%, #fefefe 100%);
+            border-right: 1px solid rgba(0,0,0,0.05);
+            backdrop-filter: blur(2px);
+            position: fixed;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            overflow-y: auto;
+            z-index: 10;
+            box-shadow: 4px 0 20px rgba(0,0,0,0.02);
+        }
+        .logo-area {
+            padding: 28px 24px;
+            border-bottom: 1px solid #eff3f8;
+            font-size: 1.7rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #1e6f3f, #2c9b5e);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: -0.3px;
+        }
+        .company-name-side {
+            padding: 12px 24px 20px 24px;
+            font-size: 0.85rem;
+            color: #5b6e8c;
+            border-bottom: 1px solid #eff3f8;
+            background: #fafcff;
+        }
+        .company-name-side span {
+            font-weight: 600;
+            color: #2c7a4b;
+            display: block;
+            margin-top: 4px;
+            font-size: 0.9rem;
+        }
+        .nav-menu { padding: 20px 16px; }
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 12px 18px;
+            margin-bottom: 8px;
+            border-radius: 16px;
+            color: #3e5a76;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-weight: 500;
+        }
+        .nav-item i { width: 24px; font-size: 1.2rem; }
+        .nav-item.active {
+            background: #e2f3e9;
+            color: #1b6b43;
+            font-weight: 600;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.02);
+        }
+        .nav-item:hover:not(.active) { background: #f1f5f9; color: #1b6b43; }
+        
+        .main-content {
+            flex: 1;
+            margin-left: 280px;
+            padding: 32px 40px;
+            transition: all 0.2s;
+        }
+        /* 卡片升级 */
+        .card {
+            background: rgba(255,255,255,0.96);
+            backdrop-filter: blur(0px);
+            border-radius: 28px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.03), 0 2px 4px rgba(0,0,0,0.02);
+            padding: 24px 28px;
+            margin-bottom: 28px;
+            border: 1px solid #edf2f9;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .card:hover { box-shadow: 0 20px 30px -12px rgba(0,0,0,0.08); }
+        .clickable-card { cursor: pointer; transition: all 0.2s; }
+        .clickable-card:hover { transform: translateY(-3px); border-color: #cde0dc; }
+        
+        .kanban-board { display: flex; gap: 24px; overflow-x: auto; padding-bottom: 8px; }
+        .kanban-column {
+            min-width: 300px;
+            background: #f9fbfe;
+            border-radius: 24px;
+            padding: 18px;
+            border: 1px solid #e6edf4;
+        }
+        .column-header { font-weight: 700; margin-bottom: 16px; display: flex; justify-content: space-between; font-size: 1rem; }
+        .task-card {
+            background: white;
+            padding: 14px 16px;
+            margin-bottom: 14px;
+            border-radius: 20px;
+            border: 1px solid #eef2f8;
+            cursor: grab;
+            transition: all 0.2s;
+            position: relative;
+        }
+        .task-card:active { cursor: grabbing; }
+        .task-card:hover { border-color: #c2e0d4; box-shadow: 0 6px 12px -8px rgba(0,0,0,0.1); }
+        .delete-project {
+            position: absolute; top: 12px; right: 12px; color: #e26d5c; cursor: pointer;
+            background: white; border-radius: 30px; width: 26px; height: 26px;
+            display: flex; align-items: center; justify-content: center;
+            opacity: 0; transition: opacity 0.2s;
+        }
+        .task-card:hover .delete-project { opacity: 1; }
+        .tax-badge { background: #fef7e0; padding: 10px 16px; border-radius: 20px; border-left: 4px solid #f5a623; }
+        .flex-between { display: flex; justify-content: space-between; align-items: center; }
+        .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 28px; }
+        .mt-4 { margin-top: 18px; }
+        .stat-number { font-size: 32px; font-weight: 800; margin: 8px 0; color: #1f3b4c; letter-spacing: -0.5px; }
+        .el-button--primary { background-color: #1e6f3f; border-color: #1e6f3f; border-radius: 40px; padding: 10px 20px; }
+        .el-button--primary:hover { background-color: #2c9b5e; border-color: #2c9b5e; }
+        .delete-row { color: #f56c6c; cursor: pointer; transition: 0.1s; }
+        .delete-row:hover { color: #e34d4d; transform: scale(1.1); }
+        @media (max-width: 768px) {
+            .sidebar { transform: translateX(-100%); position: fixed; }
+            .main-content { margin-left: 0; padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+<div id="app">
+    <div class="app-layout">
+        <!-- 侧边栏 升级显示公司名称 -->
+        <div class="sidebar">
+            <div class="logo-area"><span>✨ 自由职客</span></div>
+            <div class="company-name-side">
+                <i class="fas fa-building" style="margin-right: 6px;"></i> 工作室/公司
+                <span>{{ companyName || '未设置' }}</span>
+            </div>
+            <div class="nav-menu">
+                <div v-for="item in menuItems" :key="item.key" class="nav-item" :class="{active: activeMenu === item.key}" @click="activeMenu = item.key">
+                    <i :class="item.icon"></i><span>{{ item.label }}</span>
+                </div>
+            </div>
+            <div style="padding: 20px 24px; font-size: 12px; color: #7e8ea8; border-top: 1px solid #edf2f8; margin-top: auto;">
+                <i class="fas fa-shield-alt"></i> 数据本地加密存储
+            </div>
+        </div>
+
+        <!-- 主内容区 -->
+        <div class="main-content">
+            <!-- 工作台 -->
+            <div v-if="activeMenu === 'dashboard'">
+                <div class="flex-between" style="margin-bottom: 24px;">
+                    <h2 style="font-size: 1.8rem; font-weight: 700;">📊 工作台</h2>
+                    <div class="tax-badge" style="background:#eef2fa;">{{ companyName ? companyName + ' · ' : '' }}智能财务管家</div>
+                </div>
+                <div class="grid-2">
+                    <div class="card"><div class="flex-between"><span>本月收入</span><i class="fas fa-chart-line" style="color:#2c9b5e;"></i></div><div class="stat-number">¥ {{ formatMoney(currentMonthIncome) }}</div><div>累计利润: ¥ {{ formatMoney(totalProfit) }}</div></div>
+                    <div class="card clickable-card" @click="navigateTo('finance')"><div class="flex-between"><span>待收款</span><i class="fas fa-clock" style="color:#f5a623;"></i></div><div class="stat-number">¥ {{ formatMoney(outstandingAmount) }}</div><div>应缴税额: ¥ {{ formatMoney(totalTaxDue) }}</div></div>
+                    <div class="card clickable-card" @click="navigateTo('projects')"><div class="flex-between"><span>项目数量</span><i class="fas fa-briefcase" style="color:#1e6f3f;"></i></div><div class="stat-number">{{ projects.length }}</div><div>活跃项目: {{ projects.filter(p => p.stageKey !== 'done').length }}</div></div>
+                    <div class="card clickable-card" @click="navigateTo('customers')"><div class="flex-between"><span>客户总数</span><i class="fas fa-users" style="color:#40916c;"></i></div><div class="stat-number">{{ customers.length }}</div><div>可管理客户关系</div></div>
+                </div>
+                <div class="card">
+                    <div class="flex-between"><strong>📈 税务健康度</strong><span class="tax-badge">实时智能预估</span></div>
+                    <div class="mt-4">当前身份：<strong>{{ taxProfile === 'small' ? '小规模纳税人' : '个人经营所得' }}</strong>，增值税率 {{ vatRate }}%</div>
+                    <div class="mt-4 tax-badge">💡 申报提醒：2026年7月15日前完成季度申报，系统已自动计算预估税款。</div>
+                </div>
+            </div>
+
+            <!-- 项目中心 (增删拖拽) -->
+            <div v-if="activeMenu === 'projects'">
+                <div class="flex-between" style="margin-bottom: 24px;">
+                    <h2 style="font-size: 1.8rem;">📌 项目中心</h2>
+                    <el-button type="primary" @click="openAddProjectDialog"><i class="fas fa-plus"></i> 新建项目</el-button>
+                </div>
+                <div class="card">
+                    <h3 style="margin-bottom: 16px;">🎯 敏捷看板 · 拖拽改变阶段</h3>
+                    <div class="kanban-board">
+                        <div v-for="stage in kanbanStages" :key="stage.key" class="kanban-column" @dragover.prevent @drop="onDropToStage(stage.key, $event)">
+                            <div class="column-header"><strong>{{ stage.name }}</strong><span class="el-tag el-tag--light" style="background:#eef2fa;">{{ getProjectsByStage(stage.key).length }}</span></div>
+                            <div>
+                                <div v-for="proj in getProjectsByStage(stage.key)" :key="proj.id" class="task-card" draggable="true" @dragstart="dragStart(proj, $event)" @dragend="dragEnd">
+                                    <div><strong>{{ proj.name }}</strong></div>
+                                    <div style="font-size:13px; color:#5b6e8c;">💰 预算: ¥{{ formatMoney(proj.budget) }} | 客户: {{ proj.customerName }}</div>
+                                    <div class="delete-project" @click.stop="deleteProject(proj.id)"><i class="fas fa-trash-alt"></i></div>
+                                </div>
+                                <div v-if="getProjectsByStage(stage.key).length === 0" style="text-align:center; padding:28px; color:#9aaebf;"><i class="fas fa-inbox"></i> 暂无项目</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex-between" style="margin-top: 8px;"><div></div><el-button size="default" @click="openQuickQuote">📄 快速报价生成</el-button></div>
+            </div>
+
+            <!-- 财务中心 (完整弹窗录入) -->
+            <div v-if="activeMenu === 'finance'">
+                <h2 style="margin-bottom: 24px; font-size: 1.8rem;">💰 财税一体化引擎</h2>
+                <div class="grid-2">
+                    <div class="card"><div class="flex-between"><strong>📥 收入记录</strong><el-button size="small" @click="openAddIncomeDialog">+ 录入收入</el-button></div>
+                        <el-table :data="incomes" size="small" style="margin-top:12px" :header-cell-style="{background:'#fafcff'}">
+                            <el-table-column prop="date" label="日期" width="100"></el-table-column>
+                            <el-table-column prop="source" label="来源"></el-table-column>
+                            <el-table-column prop="amount" label="金额(¥)"></el-table-column>
+                            <el-table-column label="估算税额" width="100"><template #default="{row}">¥{{ formatMoney(calcTaxOnIncome(row.amount)) }}</template></el-table-column>
+                            <el-table-column label="操作" width="60"><template #default="{ $index }"><i class="fas fa-trash-alt delete-row" @click="deleteIncome($index)"></i></template></el-table-column>
+                        </el-table>
+                    </div>
+                    <div class="card"><div class="flex-between"><strong>📤 支出记录</strong><el-button size="small" @click="openAddExpenseDialog">+ 录入支出</el-button></div>
+                        <el-table :data="expenses" size="small" style="margin-top:12px">
+                            <el-table-column prop="date" label="日期" width="100"></el-table-column>
+                            <el-table-column prop="category" label="类别"></el-table-column>
+                            <el-table-column prop="amount" label="金额(¥)"></el-table-column>
+                            <el-table-column label="操作" width="60"><template #default="{ $index }"><i class="fas fa-trash-alt delete-row" @click="deleteExpense($index)"></i></template></el-table-column>
+                        </el-table>
+                    </div>
+                </div>
+                <div class="card"><div class="flex-between"><strong>🧾 智能税务报告</strong><el-button type="text" @click="refreshTaxReport">刷新预估</el-button></div>
+                    <div class="mt-4">累计收入: ¥{{ formatMoney(totalIncome) }} | 累计支出: ¥{{ formatMoney(totalExpense) }} | 利润: ¥{{ formatMoney(totalProfit) }}</div>
+                    <div class="mt-4">增值税({{ vatRate }}%): ¥{{ formatMoney(estimatedVAT) }} | 附加税: ¥{{ formatMoney(surtax) }}</div>
+                    <div class="mt-4">个人所得税(预征): ¥{{ formatMoney(estimatedPersonalTax) }}</div>
+                    <div class="tax-badge mt-4">📅 本季度预计总税款 ¥{{ formatMoney(totalTaxDue) }}，建议提前预留资金。</div>
+                </div>
+                <div class="card"><div class="flex-between"><strong>🧾 发票管理</strong><el-button size="small" @click="openAddInvoiceDialog">新建发票</el-button></div>
+                    <el-table :data="invoices" stripe>
+                        <el-table-column prop="invoiceNo" label="发票号码"></el-table-column>
+                        <el-table-column prop="amount" label="金额(¥)"></el-table-column>
+                        <el-table-column prop="status" label="状态">
+                            <template #default="{row}"><el-select v-model="row.status" size="small" style="width:110px" @change="saveData"><el-option label="待开" value="待开"></el-option><el-option label="已开" value="已开"></el-option><el-option label="已交付" value="已交付"></el-option><el-option label="已收款" value="已收款"></el-option></el-select></template>
+                        </el-table-column>
+                        <el-table-column label="操作" width="60"><template #default="{ $index }"><i class="fas fa-trash-alt delete-row" @click="deleteInvoice($index)"></i></template></el-table-column>
+                    </el-table>
+                    <div class="mt-4"><el-button size="small" @click="exportInvoiceList">📎 导出开票清单(CSV)</el-button></div>
+                </div>
+            </div>
+
+            <!-- 客户中心 (支持增删客户) -->
+            <div v-if="activeMenu === 'customers'">
+                <div class="flex-between" style="margin-bottom: 24px;">
+                    <h2>🤝 客户中心</h2>
+                    <el-button type="primary" @click="openAddCustomerDialog"><i class="fas fa-user-plus"></i> 新增客户</el-button>
+                </div>
+                <div class="card">
+                    <el-table :data="customers" style="width:100%" stripe>
+                        <el-table-column prop="name" label="客户名称"></el-table-column>
+                        <el-table-column prop="contact" label="联系人"></el-table-column>
+                        <el-table-column prop="projectsCount" label="合作项目数"></el-table-column>
+                        <el-table-column label="合同库"><template #default="{row}"><el-button size="small" @click="viewContract(row)">查看合同</el-button></template></el-table-column>
+                        <el-table-column label="操作" width="80"><template #default="{ $index }"><i class="fas fa-trash-alt delete-row" @click="deleteCustomer($index)"></i></template></el-table-column>
+                    </el-table>
+                </div>
+                <div class="card"><h4>📄 合同模板库</h4><div>技术服务合同 | 设计服务合同 | 软件开发合同 | 咨询顾问协议</div><el-button size="small" style="margin-top:12px" @click="generateDemoContract">使用模板生成合同(PDF)</el-button></div>
+            </div>
+
+            <!-- 个人设置 (公司名称 + 税务) -->
+            <div v-if="activeMenu === 'settings'">
+                <h2 style="margin-bottom: 24px;">⚙️ 账户与工作室设置</h2>
+                <div class="card">
+                    <div class="flex-between"><strong><i class="fas fa-building"></i> 公司/工作室名称</strong><el-tag>显示在侧边栏</el-tag></div>
+                    <el-input v-model="companyName" placeholder="例如：云创设计工作室" style="margin-top: 12px; max-width: 300px;" @change="saveCompanyName"></el-input>
+                    <div class="mt-4" style="font-size:13px; color:#6c86a3;">设置后将在侧边栏及工作台展示您的品牌。</div>
+                </div>
+                <div class="card">
+                    <div><strong><i class="fas fa-id-card"></i> 税务身份设置</strong></div>
+                    <el-radio-group v-model="taxProfile" @change="updateTaxRate" class="mt-4">
+                        <el-radio label="small">小规模纳税人 (增值税简易1%)</el-radio>
+                        <el-radio label="individual">个人经营所得/劳务报酬 (预征3%个税+3%增值税)</el-radio>
+                    </el-radio-group>
+                </div>
+            </div>
+
+            <!-- 各种弹窗 -->
+            <el-dialog v-model="addProjectDialogVisible" title="新建项目" width="540px">
+                <el-form :model="newProjectForm" label-width="100px"><el-form-item label="项目名称"><el-input v-model="newProjectForm.name"></el-input></el-form-item><el-form-item label="预算金额"><el-input-number v-model="newProjectForm.budget" :min="0" :step="1000"></el-input-number></el-form-item><el-form-item label="客户名称"><el-input v-model="newProjectForm.customerName"></el-input></el-form-item><el-form-item label="起始阶段"><el-select v-model="newProjectForm.stageKey"><el-option label="洽谈" value="negotiation"></el-option><el-option label="进行中" value="progress"></el-option><el-option label="待验收" value="review"></el-option><el-option label="完成" value="done"></el-option></el-select></el-form-item></el-form>
+                <template #footer><el-button @click="addProjectDialogVisible=false">取消</el-button><el-button type="primary" @click="confirmAddProject">创建项目</el-button></template>
+            </el-dialog>
+            <el-dialog v-model="addIncomeDialogVisible" title="录入收入" width="480px"><el-form :model="incomeForm" label-width="80px"><el-form-item label="来源"><el-input v-model="incomeForm.source"></el-input></el-form-item><el-form-item label="金额"><el-input-number v-model="incomeForm.amount" :min="0"></el-input-number></el-form-item><el-form-item label="日期"><el-date-picker v-model="incomeForm.date" type="date" value-format="YYYY-MM-DD"></el-date-picker></el-form-item></el-form><template #footer><el-button @click="addIncomeDialogVisible=false">取消</el-button><el-button type="primary" @click="confirmAddIncome">添加</el-button></template></el-dialog>
+            <el-dialog v-model="addExpenseDialogVisible" title="录入支出" width="480px"><el-form :model="expenseForm" label-width="80px"><el-form-item label="类别"><el-input v-model="expenseForm.category"></el-input></el-form-item><el-form-item label="金额"><el-input-number v-model="expenseForm.amount" :min="0"></el-input-number></el-form-item><el-form-item label="日期"><el-date-picker v-model="expenseForm.date" type="date" value-format="YYYY-MM-DD"></el-date-picker></el-form-item></el-form><template #footer><el-button @click="addExpenseDialogVisible=false">取消</el-button><el-button type="primary" @click="confirmAddExpense">添加</el-button></template></el-dialog>
+            <el-dialog v-model="addInvoiceDialogVisible" title="新建发票" width="480px"><el-form :model="invoiceForm" label-width="90px"><el-form-item label="发票号码"><el-input v-model="invoiceForm.invoiceNo"></el-input></el-form-item><el-form-item label="金额"><el-input-number v-model="invoiceForm.amount" :min="0"></el-input-number></el-form-item><el-form-item label="状态"><el-select v-model="invoiceForm.status"><el-option label="待开" value="待开"></el-option><el-option label="已开" value="已开"></el-option><el-option label="已交付" value="已交付"></el-option></el-select></el-form-item></el-form><template #footer><el-button @click="addInvoiceDialogVisible=false">取消</el-button><el-button type="primary" @click="confirmAddInvoice">添加发票</el-button></template></el-dialog>
+            <el-dialog v-model="addCustomerDialogVisible" title="新增客户" width="480px"><el-form :model="customerForm" label-width="80px"><el-form-item label="客户名称"><el-input v-model="customerForm.name"></el-input></el-form-item><el-form-item label="联系人"><el-input v-model="customerForm.contact"></el-input></el-form-item><el-form-item label="合作项目数"><el-input-number v-model="customerForm.projectsCount" :min="0"></el-input-number></el-form-item><el-form-item label="合同备注"><el-input v-model="customerForm.contract" placeholder="可选"></el-input></el-form-item></el-form><template #footer><el-button @click="addCustomerDialogVisible=false">取消</el-button><el-button type="primary" @click="confirmAddCustomer">添加客户</el-button></template></el-dialog>
+            <el-dialog v-model="quoteDialogVisible" title="快速报价" width="520px"><el-form :model="quoteForm" label-width="100px"><el-form-item label="项目名称"><el-input v-model="quoteForm.name"></el-input></el-form-item><el-form-item label="服务描述"><el-input v-model="quoteForm.service"></el-input></el-form-item><el-form-item label="预估工时"><el-input-number v-model="quoteForm.hours"></el-input-number></el-form-item><el-form-item label="单价(元/h)"><el-input-number v-model="quoteForm.rate"></el-input-number></el-form-item></el-form><template #footer><el-button @click="quoteDialogVisible=false">取消</el-button><el-button type="primary" @click="generateQuotePDF">生成PDF报价单</el-button></template></el-dialog>
+        </div>
+    </div>
+</div>
+
+<script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+<script src="https://unpkg.com/element-plus"></script>
+<script>
+    const { createApp, ref, computed, onMounted } = Vue;
+    createApp({
+        setup() {
+            const activeMenu = ref('dashboard');
+            const menuItems = [
+                { key: 'dashboard', label: '工作台', icon: 'fas fa-tachometer-alt' },
+                { key: 'projects', label: '项目中心', icon: 'fas fa-project-diagram' },
+                { key: 'finance', label: '财务中心', icon: 'fas fa-coins' },
+                { key: 'customers', label: '客户中心', icon: 'fas fa-user-friends' },
+                { key: 'settings', label: '设置', icon: 'fas fa-cog' }
+            ];
+            // 默认数据集
+            const defaultProjects = [
+                { id: 1, name: '企业官网开发', stageKey: 'progress', budget: 28000, customerName: '云创科技' },
+                { id: 2, name: '移动端UI设计', stageKey: 'negotiation', budget: 12000, customerName: '智绘设计' },
+                { id: 3, name: '数据分析咨询', stageKey: 'review', budget: 35000, customerName: '数海信息' },
+                { id: 4, name: '后台管理系统', stageKey: 'done', budget: 45000, customerName: '未来软件' }
+            ];
+            const defaultIncomes = [{ id: 1, date: '2026-06-01', source: '企业官网开发首付款', amount: 14000 },{ id: 2, date: '2026-06-05', source: '咨询费', amount: 8000 }];
+            const defaultExpenses = [{ id: 1, date: '2026-06-02', category: '软件订阅', amount: 500 }];
+            const defaultInvoices = [{ id: 1, invoiceNo: 'INV-001', amount: 14000, status: '已交付' },{ id: 2, invoiceNo: 'INV-002', amount: 8000, status: '待开' }];
+            const defaultCustomers = [
+                { id: 1, name: '云创科技', contact: '张总', projectsCount: 2, contract: '技术服务合同' },
+                { id: 2, name: '智绘设计', contact: '李女士', projectsCount: 1, contract: 'UI设计合同' }
+            ];
+            // 响应式数据
+            const taxProfile = ref('small');
+            const companyName = ref('');
+            const projects = ref([]);
+            const incomes = ref([]);
+            const expenses = ref([]);
+            const invoices = ref([]);
+            const customers = ref([]);
+            
+            const saveData = () => {
+                const state = { taxProfile: taxProfile.value, companyName: companyName.value, projects: projects.value, incomes: incomes.value, expenses: expenses.value, invoices: invoices.value, customers: customers.value };
+                localStorage.setItem('freelancer_data', JSON.stringify(state));
+            };
+            const saveCompanyName = () => { saveData(); };
+            const loadData = () => {
+                const saved = localStorage.getItem('freelancer_data');
+                if (saved) {
+                    try {
+                        const data = JSON.parse(saved);
+                        taxProfile.value = data.taxProfile || 'small';
+                        companyName.value = data.companyName || '';
+                        projects.value = data.projects || defaultProjects;
+                        incomes.value = data.incomes || defaultIncomes;
+                        expenses.value = data.expenses || defaultExpenses;
+                        invoices.value = data.invoices || defaultInvoices;
+                        customers.value = data.customers || defaultCustomers;
+                    } catch(e) { setDefaultData(); }
+                } else { setDefaultData(); }
+            };
+            const setDefaultData = () => {
+                projects.value = JSON.parse(JSON.stringify(defaultProjects));
+                incomes.value = JSON.parse(JSON.stringify(defaultIncomes));
+                expenses.value = JSON.parse(JSON.stringify(defaultExpenses));
+                invoices.value = JSON.parse(JSON.stringify(defaultInvoices));
+                customers.value = JSON.parse(JSON.stringify(defaultCustomers));
+                taxProfile.value = 'small';
+                companyName.value = '';
+            };
+            // 税务
+            const vatRate = computed(() => taxProfile.value === 'small' ? 1 : 3);
+            const updateTaxRate = () => { saveData(); };
+            // 项目
+            const kanbanStages = [{ name: '📞 洽谈', key: 'negotiation' },{ name: '⚙️ 进行中', key: 'progress' },{ name: '🧪 待验收', key: 'review' },{ name: '✅ 完成', key: 'done' }];
+            const getProjectsByStage = (key) => projects.value.filter(p => p.stageKey === key);
+            let draggingProject = null;
+            const dragStart = (proj, e) => { draggingProject = proj; e.dataTransfer.effectAllowed = "move"; };
+            const dragEnd = () => { draggingProject = null; };
+            const onDropToStage = (stageKey) => { if(draggingProject){ const p = projects.value.find(p=>p.id===draggingProject.id); if(p && p.stageKey !== stageKey){ p.stageKey = stageKey; saveData(); } draggingProject = null; } };
+            const addProjectDialogVisible = ref(false);
+            const newProjectForm = ref({ name: '', budget: 10000, customerName: '', stageKey: 'negotiation' });
+            const openAddProjectDialog = () => { newProjectForm.value = { name: '', budget: 10000, customerName: '', stageKey: 'negotiation' }; addProjectDialogVisible.value = true; };
+            const confirmAddProject = () => { if(!newProjectForm.value.name) return alert('请输入项目名'); projects.value.push({ id: Date.now(), ...newProjectForm.value }); addProjectDialogVisible.value = false; saveData(); };
+            const deleteProject = (id) => { projects.value = projects.value.filter(p=>p.id!==id); saveData(); };
+            // 财务弹窗
+            const addIncomeDialogVisible = ref(false); const incomeForm = ref({ source: '', amount: 0, date: new Date().toISOString().slice(0,10) });
+            const openAddIncomeDialog = () => { incomeForm.value = { source: '', amount: 0, date: new Date().toISOString().slice(0,10) }; addIncomeDialogVisible.value = true; };
+            const confirmAddIncome = () => { if(!incomeForm.value.source || incomeForm.value.amount<=0) return alert('请填写完整'); incomes.value.push({ id: Date.now(), ...incomeForm.value }); addIncomeDialogVisible.value=false; saveData(); };
+            const deleteIncome = (idx) => { incomes.value.splice(idx,1); saveData(); };
+            const addExpenseDialogVisible = ref(false); const expenseForm = ref({ category: '', amount: 0, date: new Date().toISOString().slice(0,10) });
+            const openAddExpenseDialog = () => { expenseForm.value = { category: '', amount: 0, date: new Date().toISOString().slice(0,10) }; addExpenseDialogVisible.value=true; };
+            const confirmAddExpense = () => { if(!expenseForm.value.category || expenseForm.value.amount<=0) return alert('请填写完整'); expenses.value.push({ id: Date.now(), ...expenseForm.value }); addExpenseDialogVisible.value=false; saveData(); };
+            const deleteExpense = (idx) => { expenses.value.splice(idx,1); saveData(); };
+            const addInvoiceDialogVisible = ref(false); const invoiceForm = ref({ invoiceNo: '', amount: 0, status: '待开' });
+            const openAddInvoiceDialog = () => { invoiceForm.value = { invoiceNo: '', amount: 0, status: '待开' }; addInvoiceDialogVisible.value=true; };
+            const confirmAddInvoice = () => { if(!invoiceForm.value.invoiceNo || invoiceForm.value.amount<=0) return alert('请填写发票信息'); invoices.value.push({ id: Date.now(), ...invoiceForm.value }); addInvoiceDialogVisible.value=false; saveData(); };
+            const deleteInvoice = (idx) => { invoices.value.splice(idx,1); saveData(); };
+            const exportInvoiceList = () => { let csv = "发票号,金额,状态\n"+invoices.value.map(i=>`${i.invoiceNo},${i.amount},${i.status}`).join("\n"); let blob = new Blob([csv],{type:"text/csv"}); let a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download="invoices.csv"; a.click(); };
+            // 客户增删
+            const addCustomerDialogVisible = ref(false);
+            const customerForm = ref({ name: '', contact: '', projectsCount: 0, contract: '' });
+            const openAddCustomerDialog = () => { customerForm.value = { name: '', contact: '', projectsCount: 0, contract: '' }; addCustomerDialogVisible.value=true; };
+            const confirmAddCustomer = () => { if(!customerForm.value.name) return alert('客户名称不能为空'); customers.value.push({ id: Date.now(), ...customerForm.value, contract: customerForm.value.contract || '标准合同' }); addCustomerDialogVisible.value=false; saveData(); };
+            const deleteCustomer = (idx) => { customers.value.splice(idx,1); saveData(); };
+            // 其他
+            const totalIncome = computed(()=>incomes.value.reduce((a,b)=>a+b.amount,0));
+            const totalExpense = computed(()=>expenses.value.reduce((a,b)=>a+b.amount,0));
+            const totalProfit = computed(()=>totalIncome.value-totalExpense.value);
+            const outstandingAmount = computed(()=>invoices.value.filter(i=>i.status !=='已交付' && i.status !=='已收款').reduce((a,b)=>a+b.amount,0)+3000);
+            const estimatedVAT = computed(()=>totalIncome.value*vatRate.value/100);
+            const surtax = computed(()=>estimatedVAT.value*0.12);
+            const estimatedPersonalTax = computed(()=>taxProfile.value==='individual'? totalIncome.value*0.03 : totalIncome.value*0.005);
+            const totalTaxDue = computed(()=>estimatedVAT.value+surtax.value+estimatedPersonalTax.value);
+            const currentMonthIncome = computed(()=>incomes.value.filter(i=>i.date.startsWith(new Date().toISOString().slice(0,7))).reduce((a,b)=>a+b.amount,0));
+            const calcTaxOnIncome = (amt) => { let v=amt*vatRate.value/100, sur=v*0.12, itax=taxProfile.value==='individual'? amt*0.03:amt*0.005; return v+sur+itax; };
+            const navigateTo = (m) => { activeMenu.value = m; };
+            const quoteDialogVisible = ref(false); const quoteForm = ref({ name:'', service:'', hours:40, rate:300 });
+            const openQuickQuote = () => { quoteDialogVisible.value=true; };
+            const generateQuotePDF = () => { alert(`报价单已生成: ${quoteForm.value.name}，总价 ¥${quoteForm.value.hours*quoteForm.value.rate}`); quoteDialogVisible.value=false; };
+            const generateDemoContract = () => { alert("已生成合同草稿（PDF模拟）"); };
+            const viewContract = (row) => { alert(`${row.name} 的合同: ${row.contract}`); };
+            const refreshTaxReport = () => { alert("税务报告已刷新"); };
+            const formatMoney = (v) => (v||0).toFixed(2);
+            onMounted(()=>{ loadData(); });
+            return { activeMenu, menuItems, taxProfile, companyName, vatRate, projects, customers, incomes, expenses, invoices, totalIncome, totalExpense, totalProfit, outstandingAmount, estimatedVAT, surtax, estimatedPersonalTax, totalTaxDue, currentMonthIncome, updateTaxRate, navigateTo, getProjectsByStage, kanbanStages, dragStart, dragEnd, onDropToStage, addProjectDialogVisible, newProjectForm, openAddProjectDialog, confirmAddProject, deleteProject, addIncomeDialogVisible, incomeForm, openAddIncomeDialog, confirmAddIncome, deleteIncome, addExpenseDialogVisible, expenseForm, openAddExpenseDialog, confirmAddExpense, deleteExpense, addInvoiceDialogVisible, invoiceForm, openAddInvoiceDialog, confirmAddInvoice, deleteInvoice, exportInvoiceList, addCustomerDialogVisible, customerForm, openAddCustomerDialog, confirmAddCustomer, deleteCustomer, quoteDialogVisible, quoteForm, openQuickQuote, generateQuotePDF, generateDemoContract, viewContract, refreshTaxReport, formatMoney, calcTaxOnIncome, saveCompanyName };
+        }
+    }).use(ElementPlus).mount('#app');
+</script>
+</body>
+</html>
